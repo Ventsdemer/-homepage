@@ -1,0 +1,558 @@
+/* ============================================
+   File Sharing — Standalone Page Styles
+   Reuses CSS variables from style.css
+   ============================================ */
+
+/* ---- Navigation ---- */
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.nav-back {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  transition: color 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-back:hover { color: var(--accent); }
+
+.files-nav { background: rgba(254, 249, 242, 0.9); }
+
+/* ---- Page Layout ---- */
+.files-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 100px 24px 80px;
+}
+
+.files-page-title {
+  text-align: center;
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 32px;
+}
+
+/* ---- Upload Section ---- */
+.files-upload-section {
+  margin-bottom: 48px;
+}
+
+/* ---- Preview Card ---- */
+.preview-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.preview-body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+
+.preview-icon {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  background: var(--cream-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  color: var(--accent);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.preview-icon img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+
+.preview-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.preview-name {
+  font-weight: 500;
+  font-size: 0.92rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.preview-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.preview-actions {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.btn-upload-confirm,
+.btn-upload-cancel {
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-family: var(--font);
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid var(--border);
+}
+
+.btn-upload-confirm {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-upload-confirm:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.btn-upload-cancel {
+  background: var(--white);
+  color: var(--text-muted);
+}
+
+.btn-upload-cancel:hover {
+  border-color: var(--border);
+  color: var(--text);
+}
+
+/* Preview queue header & items */
+.preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.preview-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: 0.85rem;
+}
+
+.preview-item-icon {
+  color: var(--text-muted);
+  width: 20px;
+  text-align: center;
+}
+
+.preview-item-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.preview-item-size {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.btn-remove-item {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.btn-remove-item:hover {
+  color: #c0392b;
+}
+
+.preview-footer {
+  padding-top: 12px;
+  margin-top: 8px;
+  text-align: center;
+}
+
+/* ---- Progress Bar ---- */
+.progress-wrap {
+  margin-bottom: 16px;
+}
+
+.progress-bar {
+  height: 6px;
+  background: var(--cream-dark);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  width: 0%;
+  transition: width 0.15s linear;
+}
+
+.progress-text {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.progress-speed {
+  color: var(--text-faint);
+}
+
+.btn-cancel-progress {
+  display: block;
+  margin: 10px auto 0;
+  padding: 6px 18px;
+  border-radius: 16px;
+  font-size: 0.82rem;
+  font-family: var(--font);
+  color: var(--accent);
+  background: none;
+  border: 1px solid var(--accent-soft);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-cancel-progress:hover {
+  background: #fdf5f4;
+  color: #c0392b;
+  border-color: #e8c5c0;
+}
+
+/* ---- Big Dropzone ---- */
+.dropzone-big {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+  padding: 56px 24px;
+  text-align: center;
+  transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+}
+
+.dropzone-big.dropzone-active {
+  border-color: var(--accent) !important;
+  background: var(--cream) !important;
+  box-shadow: var(--shadow-md);
+}
+
+.dropzone-big.uploading {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.dropzone-icon-big {
+  font-size: 3rem;
+  color: var(--accent-soft);
+  margin-bottom: 16px;
+  transition: color 0.25s, transform 0.3s;
+}
+
+.dropzone-big.dropzone-active .dropzone-icon-big {
+  color: var(--accent);
+  transform: scale(1.1);
+}
+
+.dropzone-big.uploading .dropzone-icon-big {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.btn-upload-big {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 28px;
+  border-radius: 24px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  font-family: var(--font);
+  color: var(--white);
+  background: var(--accent);
+  border: none;
+  cursor: pointer;
+  transition: all 0.25s;
+  margin-top: 16px;
+  box-shadow: 0 2px 8px rgba(212, 115, 76, 0.3);
+}
+
+.btn-upload-big:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(212, 115, 76, 0.4);
+}
+
+/* ---- File List Section ---- */
+.files-list-section {
+  margin-top: 12px;
+}
+
+.files-list-header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.files-list-header h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.files-count {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.file-list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---- Batch Actions Bar ---- */
+.batch-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  margin-bottom: 12px;
+  background: var(--accent);
+  border-radius: var(--radius-sm);
+  color: #fff;
+}
+
+.batch-count {
+  font-weight: 600;
+  font-size: 0.9rem;
+  min-width: 24px;
+}
+
+.btn-batch {
+  padding: 6px 16px;
+  border-radius: 16px;
+  font-size: 0.82rem;
+  font-family: var(--font);
+  cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.4);
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  transition: all 0.2s;
+}
+
+.btn-batch:hover {
+  background: rgba(255,255,255,0.25);
+}
+
+.btn-batch-del {
+  border-color: rgba(255,255,255,0.3);
+}
+
+.btn-batch-del:hover {
+  background: rgba(200,50,50,0.4);
+  border-color: rgba(255,255,255,0.5);
+}
+
+/* ---- File checkbox ---- */
+.file-checkbox {
+  width: 20px; height: 20px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ---- File Item ---- */
+.file-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  transition: all 0.25s;
+}
+
+.file-item:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.file-item-icon {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  background: var(--cream-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.file-item-icon img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+
+.file-item-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.file-item-name {
+  font-weight: 500;
+  color: var(--text);
+  font-size: 0.92rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Rename input */
+.file-item-name.editing {
+  background: var(--cream-dark);
+  border: 1px solid var(--accent-soft);
+  border-radius: 6px;
+  padding: 2px 8px;
+  outline: none;
+  font-family: var(--font);
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+
+.file-item-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.file-item-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-file {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 0.82rem;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: var(--font);
+}
+
+.btn-file:hover {
+  border-color: var(--accent-soft);
+  color: var(--accent);
+  background: var(--cream);
+}
+
+.btn-file-del:hover {
+  color: #c0392b;
+  border-color: #e8c5c0;
+  background: #fdf5f4;
+}
+
+/* Copied toast */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--text);
+  color: var(--white);
+  padding: 12px 28px;
+  border-radius: 24px;
+  font-size: 0.9rem;
+  box-shadow: var(--shadow-lg);
+  transition: transform 0.35s var(--ease-spring, ease);
+  z-index: 200;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 640px) {
+  .files-page {
+    padding: 84px 16px 48px;
+  }
+
+  .files-page-title {
+    font-size: 1.4rem;
+  }
+
+  .dropzone-big {
+    padding: 36px 16px;
+  }
+
+  .dropzone-icon-big {
+    font-size: 2.2rem;
+  }
+
+  .preview-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .preview-actions {
+    justify-content: flex-end;
+  }
+
+  .file-item {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .file-item-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
