@@ -9,6 +9,12 @@ const cursorFX = (() => {
 
   /* ---- Create DOM elements ---- */
   function createElements() {
+    // Inject global cursor-hide style (covers ALL elements including links/buttons)
+    const hideStyle = document.createElement('style');
+    hideStyle.id = 'cursor-hide-style';
+    hideStyle.textContent = `html.cursor-hidden, html.cursor-hidden * { cursor: none !important; }`;
+    document.head.appendChild(hideStyle);
+
     // Custom cursor dot
     const dot = document.createElement('div');
     dot.className = 'cursor-dot';
@@ -29,7 +35,7 @@ const cursorFX = (() => {
     particleBox.className = 'cursor-particles';
     document.body.appendChild(particleBox);
 
-    return { dot, ring, glow, particleBox };
+    return { hideStyle, dot, ring, glow, particleBox };
   }
 
   /* ---- Update cursor position ---- */
@@ -86,6 +92,9 @@ const cursorFX = (() => {
   function init() {
     const els = createElements();
 
+    // Enable class to hide all system cursors globally
+    document.documentElement.classList.add('cursor-hidden');
+
     document.addEventListener('mousemove', e => {
       mouseX = e.clientX;
       mouseY = e.clientY;
@@ -102,7 +111,7 @@ const cursorFX = (() => {
     });
 
     // Cursor state on interactive elements
-    document.querySelectorAll('a, button, .btn-file, .btn-entry, input[type="file"]').forEach(el => {
+    document.querySelectorAll('a, button, .btn-file, .btn-entry, input[type="file"], select, input[type="text"], input[type="number"], [data-action]').forEach(el => {
       el.addEventListener('mouseenter', () => els.ring.classList.add('hover'));
       el.addEventListener('mouseleave', () => els.ring.classList.remove('hover'));
     });
@@ -110,18 +119,18 @@ const cursorFX = (() => {
     // Card tilt
     initCardTilt();
 
-    // Hide custom cursor when leaving window
+    // Hide custom cursor when leaving window, restore system cursor
     document.addEventListener('mouseleave', () => {
       els.dot.style.opacity = '0';
       els.ring.style.opacity = '0';
       els.glow.style.opacity = '0';
-      document.body.style.cursor = 'auto';
+      document.documentElement.classList.remove('cursor-hidden');
     });
     document.addEventListener('mouseenter', () => {
       els.dot.style.opacity = '1';
       els.ring.style.opacity = '1';
       els.glow.style.opacity = '1';
-      document.body.style.cursor = 'none';
+      document.documentElement.classList.add('cursor-hidden');
     });
 
     // Animation loop
@@ -130,9 +139,6 @@ const cursorFX = (() => {
       requestAnimationFrame(loop);
     }
     loop();
-
-    // Hide default cursor
-    document.body.style.cursor = 'none';
   }
 
   return { init };
