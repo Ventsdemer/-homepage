@@ -519,6 +519,151 @@
   transform: translateX(-50%) translateY(0);
 }
 
+/* ---- Upload Options Bar ---- */
+.upload-options-bar {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.upload-option-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.upload-option-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-soft);
+  min-width: 72px;
+}
+
+/* ---- Type Toggle ---- */
+.type-toggle {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.type-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  font-size: 0.85rem;
+  font-family: var(--font);
+  color: var(--text-muted);
+  background: var(--white);
+  border: none;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+
+.type-btn:first-child {
+  border-right: 1px solid var(--border);
+}
+
+.type-btn:hover {
+  background: var(--cream);
+  color: var(--text-soft);
+}
+
+.type-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.type-btn.active i {
+  color: #fff;
+}
+
+/* ---- Expire Options ---- */
+.expire-options {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.expire-select {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--white);
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.expire-select:focus {
+  border-color: var(--accent);
+}
+
+.expire-custom {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--white);
+  width: 90px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.expire-custom:focus {
+  border-color: var(--accent);
+}
+
+/* ---- Preview batch mode label ---- */
+.preview-batch-mode {
+  font-size: 0.78rem;
+  color: var(--accent);
+  padding: 4px 0 4px;
+  margin-bottom: 4px;
+}
+
+/* ---- File Type Badge ---- */
+.file-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.72rem;
+  padding: 1px 8px;
+  border-radius: 10px;
+  margin-left: 8px;
+  vertical-align: middle;
+  font-weight: 500;
+}
+
+.file-badge-perm {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.file-badge-temp {
+  background: #fff3e0;
+  color: #e65100;
+}
+
+.file-badge-expired {
+  background: #fce4ec;
+  color: #c62828;
+}
+
 /* ---- Responsive ---- */
 @media (max-width: 640px) {
   .files-page {

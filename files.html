@@ -34,6 +34,36 @@
     <section class="files-upload-section">
       <h1 class="files-page-title" data-i18n="files.title">文件共享</h1>
 
+      <!-- Upload Options: permanent / temporary -->
+      <div class="upload-options-bar" id="uploadOptionsBar">
+        <div class="upload-option-row">
+          <span class="upload-option-label" data-i18n="files.fileType">保存类型</span>
+          <div class="type-toggle">
+            <button class="type-btn active" data-type="permanent" id="btnTypePermanent">
+              <i class="fa-solid fa-infinity"></i> <span data-i18n="files.permanent">永久保存</span>
+            </button>
+            <button class="type-btn" data-type="temporary" id="btnTypeTemporary">
+              <i class="fa-solid fa-clock"></i> <span data-i18n="files.temporary">临时文件</span>
+            </button>
+          </div>
+        </div>
+        <div class="upload-option-row" id="expireRow" style="display:none">
+          <span class="upload-option-label" data-i18n="files.expireIn">过期时间</span>
+          <div class="expire-options">
+            <select id="expireSelect" class="expire-select">
+              <option value="1">1 <span data-i18n="files.hour">小时</span></option>
+              <option value="6">6 <span data-i18n="files.hour">小时</span></option>
+              <option value="12">12 <span data-i18n="files.hour">小时</span></option>
+              <option value="24" selected>1 天</option>
+              <option value="72">3 天</option>
+              <option value="168">7 天</option>
+              <option value="custom" data-i18n="files.custom">自定义</option>
+            </select>
+            <input type="number" id="expireCustom" class="expire-custom" min="0.5" max="720" step="0.5" placeholder="小时" style="display:none">
+          </div>
+        </div>
+      </div>
+
       <!-- Preview Card (hidden until file selected) -->
       <div class="preview-card" id="previewCard" style="display:none">
         <div class="preview-body">
@@ -115,6 +145,11 @@
   <span data-i18n="files.cancelUpload" style="display:none">取消上传</span>
   <span data-i18n="files.cancelDownload" style="display:none">取消下载</span>
   <span data-i18n="files.cancelSelect" style="display:none">取消选择</span>
+  <span data-i18n="files.expired" style="display:none">已过期</span>
+  <span data-i18n="files.remain" style="display:none">剩余</span>
+  <span data-i18n="files.minute" style="display:none">分钟</span>
+  <span data-i18n="files.hourUnit" style="display:none">小时</span>
+  <span data-i18n="files.dayUnit" style="display:none">天</span>
 
   <script src="js/i18n.js"></script>
   <script src="js/files.js"></script>

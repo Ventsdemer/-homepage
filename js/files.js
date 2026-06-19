@@ -1,6 +1,7 @@
 /**
  * files.js — Enhanced file sharing module
- * Features: upload progress, preview, share link, rename
+ * Features: upload progress, preview, share link, rename,
+ *           permanent vs temporary files, configurable expiration
  */
 const files = (() => {
   const dropzone = document.getElementById('dropzone');
@@ -10,15 +11,18 @@ const files = (() => {
   const filesCount = document.getElementById('filesCount');
   const uploadStatus = document.getElementById('uploadStatus');
   const previewCard = document.getElementById('previewCard');
-  const previewIcon = document.getElementById('previewIcon');
-  const previewName = document.getElementById('previewName');
-  const previewMeta = document.getElementById('previewMeta');
-  const btnUploadConfirm = document.getElementById('btnUploadConfirm');
-  const btnUploadCancel = document.getElementById('btnUploadCancel');
   const progressWrap = document.getElementById('progressWrap');
   const progressFill = document.getElementById('progressFill');
   const progressPercent = document.getElementById('progressPercent');
   const progressSpeed = document.getElementById('progressSpeed');
+
+  // Upload options
+  const uploadOptionsBar = document.getElementById('uploadOptionsBar');
+  const btnTypePermanent = document.getElementById('btnTypePermanent');
+  const btnTypeTemporary = document.getElementById('btnTypeTemporary');
+  const expireRow = document.getElementById('expireRow');
+  const expireSelect = document.getElementById('expireSelect');
+  const expireCustom = document.getElementById('expireCustom');
 
   let pendingFiles = [];     // Queue of files to upload
   let fileEntries = [];
@@ -26,6 +30,7 @@ const files = (() => {
   let currentXHR = null;       // For cancel upload
   let downloadCtrl = null;     // For cancel download
   let uploadingIndex = -1;     // Which file in queue is uploading
+  let countdownTimer = null;   // For refreshing time-remaining displays
 
   function t(key) {
     const el = document.querySelector(`[data-i18n="${key}"]`);
@@ -56,6 +61,44 @@ const files = (() => {
     if (bytesPerSec < 1024) return bytesPerSec.toFixed(0) + ' B/s';
     if (bytesPerSec < 1024 * 1024) return (bytesPerSec / 1024).toFixed(0) + ' KB/s';
     return (bytesPerSec / (1024 * 1024)).toFixed(1) + ' MB/s';
+  }
+
+  /* ---- Remaining time for temporary files ---- */
+  function fmtRemaining(expiresAt) {
+    if (!expiresAt) return null;
+    const now = new Date();
+    const expires = new Date(expiresAt);
+    const diffMs = expires - now;
+
+    if (diffMs <= 0) return { text: t('files.expired'), expired: true };
+
+    const diffMin = Math.floor(diffMs / 60000);
+    const diffHrs = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMin < 60) {
+      return { text: `${t('files.remain')} ${diffMin} ${t('files.minute')}`, expired: false };
+    } else if (diffHrs < 24) {
+      return { text: `${t('files.remain')} ${diffHrs} ${t('files.hourUnit')}`, expired: false };
+    } else {
+      return { text: `${t('files.remain')} ${diffDays} ${t('files.dayUnit')}`, expired: false };
+    }
+  }
+
+  /* ---- Upload options helpers ---- */
+  function getUploadFileType() {
+    if (!btnTypePermanent) return 'permanent';
+    return btnTypePermanent.classList.contains('active') ? 'permanent' : 'temporary';
+  }
+
+  function getUploadExpireHours() {
+    if (!expireSelect) return 24;
+    if (expireSelect.value === 'custom') {
+      const val = parseFloat(expireCustom.value);
+      if (isNaN(val) || val <= 0) return 24;
+      return Math.min(val, 720);
+    }
+    return parseInt(expireSelect.value, 10);
   }
 
   /* ---- Toast notification ---- */
@@ -100,10 +143,16 @@ const files = (() => {
 
   function renderPreviewQueue() {
     previewCard.style.display = 'block';
+    const fileType = getUploadFileType();
+    const typeLabel = fileType === 'temporary'
+      ? `${t('files.temporary')} · ${getExpireLabel()}`
+      : t('files.permanent');
+
     let html = `<div class="preview-header">
       <span>${pendingFiles.length} 个文件, ${fmtSize(pendingFiles.reduce((s, f) => s + f.size, 0))}</span>
       <button class="btn-upload-cancel" id="btnClearAll">✕ 清空</button>
-    </div>`;
+    </div>
+    <div class="preview-batch-mode">${typeLabel}</div>`;
 
     pendingFiles.forEach((file, i) => {
       html += `<div class="preview-item">
@@ -130,6 +179,19 @@ const files = (() => {
 
     // Wire upload all
     document.getElementById('btnUploadAll').addEventListener('click', uploadQueue);
+  }
+
+  function getExpireLabel() {
+    if (!expireSelect) return '24h';
+    if (expireSelect.value === 'custom') {
+      const val = parseFloat(expireCustom.value);
+      return (isNaN(val) || val <= 0) ? '24h' : val + 'h';
+    }
+    const v = parseInt(expireSelect.value, 10);
+    if (v >= 168) return '7 天';
+    if (v >= 72) return '3 天';
+    if (v >= 24) return (v / 24) + ' 天';
+    return v + ' 小时';
   }
 
   function hidePreview() {
@@ -162,6 +224,9 @@ const files = (() => {
 
     const formData = new FormData();
     formData.append('file', file);
+    // Include file type & expiration
+    formData.append('fileType', getUploadFileType());
+    formData.append('expireHours', String(getUploadExpireHours()));
 
     currentXHR = new XMLHttpRequest();
     currentXHR.open('POST', '/api/files');
@@ -215,7 +280,6 @@ const files = (() => {
     progressPercent.textContent = '0%';
     progressSpeed.textContent = '';
     dropzone.classList.add('uploading');
-    // Don't hidePreview here — it clears pendingFiles queue
     if (previewCard) previewCard.style.opacity = '0.4';
     currentXHR.send(formData);
   }
@@ -315,7 +379,6 @@ const files = (() => {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(url).then(() => toast(t('files.copied')));
     } else {
-      // Fallback
       const input = document.createElement('input');
       input.value = url;
       document.body.appendChild(input);
@@ -424,12 +487,25 @@ const files = (() => {
         ? `<img src="/api/files/${entry.id}" alt="">`
         : `<i class="fa-solid fa-file"></i>`;
 
+      // Type badge + remaining time
+      const isTemp = entry.type === 'temporary';
+      const remaining = isTemp ? fmtRemaining(entry.expiresAt) : null;
+      const badgeClass = isTemp
+        ? (remaining && remaining.expired ? 'file-badge-expired' : 'file-badge-temp')
+        : 'file-badge-perm';
+      const badgeText = isTemp
+        ? (remaining ? remaining.text : '...')
+        : `<i class="fa-solid fa-infinity"></i> ${t('files.permanent')}`;
+
       item.innerHTML = `
         <input type="checkbox" class="file-checkbox" data-id="${entry.id}">
         <div class="file-item-icon">${iconHtml}</div>
         <div class="file-item-info">
           <span class="file-item-name" data-action="rename" data-id="${entry.id}" title="${escAttr(entry.originalName)}">${escHtml(entry.originalName)}</span>
-          <span class="file-item-meta">${fmtSize(entry.size)} · ${fmtDate(entry.uploadedAt)}</span>
+          <span class="file-item-meta">
+            ${fmtSize(entry.size)} · ${fmtDate(entry.uploadedAt)}
+            <span class="file-type-badge ${badgeClass}">${badgeText}</span>
+          </span>
         </div>
         <div class="file-item-actions">
           <button class="btn-file" title="${t('files.share')}" data-action="share" data-id="${entry.id}">
@@ -468,13 +544,36 @@ const files = (() => {
       });
     });
     fileList.querySelectorAll('[data-action="rename"]').forEach(btn => {
-      // For the rename action, use the name span in the same item
       btn.addEventListener('click', () => {
         const fi = btn.closest('.file-item');
         const nameEl = fi.querySelector('.file-item-name');
         if (nameEl) startRename(btn.dataset.id, nameEl);
       });
     });
+  }
+
+  /* ---- Periodic countdown refresh for temporary files ---- */
+  function refreshCountdowns() {
+    fileEntries.forEach(entry => {
+      if (entry.type !== 'temporary' || !entry.expiresAt) return;
+      const item = document.getElementById('fi-' + entry.id);
+      if (!item) return;
+      const badge = item.querySelector('.file-type-badge');
+      if (!badge) return;
+
+      const remaining = fmtRemaining(entry.expiresAt);
+      if (remaining) {
+        badge.textContent = remaining.text;
+        if (remaining.expired) {
+          badge.className = 'file-type-badge file-badge-expired';
+        }
+      }
+    });
+  }
+
+  function startCountdownTimer() {
+    if (countdownTimer) clearInterval(countdownTimer);
+    countdownTimer = setInterval(refreshCountdowns, 30 * 1000); // every 30s
   }
 
   /* ---- Escape helpers ---- */
@@ -545,8 +644,25 @@ const files = (() => {
       });
     }
 
-    if (btnUploadCancel) {
-      btnUploadCancel.addEventListener('click', hidePreview);
+    // Upload options — type toggle
+    if (btnTypePermanent && btnTypeTemporary && expireRow) {
+      btnTypePermanent.addEventListener('click', () => {
+        btnTypePermanent.classList.add('active');
+        btnTypeTemporary.classList.remove('active');
+        expireRow.style.display = 'none';
+      });
+      btnTypeTemporary.addEventListener('click', () => {
+        btnTypeTemporary.classList.add('active');
+        btnTypePermanent.classList.remove('active');
+        expireRow.style.display = 'flex';
+      });
+    }
+
+    // Expire select → show/hide custom input
+    if (expireSelect && expireCustom) {
+      expireSelect.addEventListener('change', () => {
+        expireCustom.style.display = expireSelect.value === 'custom' ? 'inline-block' : 'none';
+      });
     }
 
     // Cancel upload button
@@ -591,6 +707,7 @@ const files = (() => {
 
     initDragDrop();
     fetchList();
+    startCountdownTimer();
   }
 
   return { init, fetchList };

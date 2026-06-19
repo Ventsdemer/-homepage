@@ -1,6 +1,7 @@
 /**
  * server.js — Express backend for personal homepage
  * Serves static files + REST API for file sharing
+ * Supports permanent & temporary files with configurable expiration.
  * NOTE: File restrictions (type, size, rate) have been intentionally removed.
  * Monitor disk usage and be aware of the risks of open file hosting.
  */
@@ -47,6 +48,33 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 // ================================================
+//  Periodic cleanup — remove expired temporary files
+// ================================================
+function cleanupExpired() {
+  const manifest = readManifest();
+  const now = new Date();
+  let changed = false;
+
+  for (const [id, entry] of Object.entries(manifest)) {
+    if (entry.expiresAt && new Date(entry.expiresAt) <= now) {
+      const filePath = path.join(UPLOADS_DIR, entry.storedName);
+      if (fs.existsSync(filePath)) {
+        try { fs.unlinkSync(filePath); } catch (_) { /* skip */ }
+      }
+      delete manifest[id];
+      changed = true;
+    }
+  }
+
+  if (changed) writeManifest(manifest);
+}
+
+// Run cleanup every 60 seconds
+setInterval(cleanupExpired, 60 * 1000);
+// Also run on startup to catch any files that expired while server was down
+cleanupExpired();
+
+// ================================================
 //  Static files
 // ================================================
 const isProduction = process.env.NODE_ENV === 'production';
@@ -87,6 +115,17 @@ app.post('/api/files', upload.single('file'), (req, res) => {
   } catch (_) { /* keep original */ }
 
   const id = path.parse(req.file.filename).name;
+
+  // ---- File type & expiration ----
+  const fileType = req.body.fileType === 'temporary' ? 'temporary' : 'permanent';
+  let expiresAt = null;
+  if (fileType === 'temporary') {
+    let expireHours = parseInt(req.body.expireHours, 10);
+    if (isNaN(expireHours) || expireHours <= 0) expireHours = 24; // default 24h
+    if (expireHours > 720) expireHours = 720; // cap at 30 days
+    expiresAt = new Date(Date.now() + expireHours * 3600 * 1000).toISOString();
+  }
+
   const entry = {
     id,
     originalName,
@@ -94,6 +133,8 @@ app.post('/api/files', upload.single('file'), (req, res) => {
     mimeType: req.file.mimetype,
     uploadedAt: new Date().toISOString(),
     storedName: req.file.filename,
+    type: fileType,
+    expiresAt,
   };
 
   const manifest = readManifest();
@@ -118,6 +159,17 @@ app.get('/api/files/:id', (req, res) => {
   const entry = manifest[req.params.id];
   if (!entry) {
     return res.status(404).json({ error: 'File not found.' });
+  }
+
+  // Check if temporary file has expired
+  if (entry.expiresAt && new Date(entry.expiresAt) <= new Date()) {
+    const filePath = path.join(UPLOADS_DIR, entry.storedName);
+    if (fs.existsSync(filePath)) {
+      try { fs.unlinkSync(filePath); } catch (_) { /* skip */ }
+    }
+    delete manifest[req.params.id];
+    writeManifest(manifest);
+    return res.status(410).json({ error: 'File has expired and been removed.' });
   }
 
   const filePath = path.join(UPLOADS_DIR, entry.storedName);
